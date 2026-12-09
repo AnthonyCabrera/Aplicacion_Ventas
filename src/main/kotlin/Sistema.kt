@@ -15,8 +15,9 @@ class Sistema {
     val productos: List<Producto>
         get() = productosInternos.values.toList()
 
+    // Las consultas devuelven una instantánea del saldo actual, incluidas las ventas pendientes.
     val clientes: List<Cliente>
-        get() = clientesInternos.values.toList()
+        get() = clientesInternos.values.map { clienteConSaldoActual(it) }
 
     // Copia de la lista; cada Venta sigue ofreciendo sus operaciones de productos y pagos.
     val ventas: List<Venta>
@@ -78,25 +79,26 @@ class Sistema {
         return cliente
     }
 
-    fun buscarCliente(id: Long): Cliente? = clientesInternos[id]
+    fun buscarCliente(id: Long): Cliente? = clientesInternos[id]?.let { clienteConSaldoActual(it) }
 
     fun buscarClientes(nombre: String): List<Cliente> {
         val consulta = textoObligatorio(nombre, "El nombre a buscar")
-        return clientesInternos.values.filter { it.nombre.contains(consulta, ignoreCase = true) }
+        return clientes.filter { it.nombre.contains(consulta, ignoreCase = true) }
     }
 
     fun modificarCliente(id: Long, nombre: String, telefono: String): Cliente {
-        val actual = requireNotNull(buscarCliente(id)) { "No existe el cliente con id $id." }
+        val actual = requireNotNull(clientesInternos[id]) { "No existe el cliente con id $id." }
         val actualizado = actual.copy(
             nombre = textoObligatorio(nombre, "El nombre del cliente"),
             telefono = textoObligatorio(telefono, "El teléfono")
         )
         clientesInternos[id] = actualizado
-        return actualizado
+        return clienteConSaldoActual(actualizado)
     }
 
     fun eliminarCliente(id: Long): Boolean {
-        if (id !in clientesInternos) return false
+        val cliente = buscarCliente(id) ?: return false
+        require(cliente.saldo.signum() == 0) { "No se puede eliminar un cliente con deuda o saldo a favor." }
         require(ventasInternas.none { it.cliente.id == id }) {
             "No se puede eliminar un cliente asociado a una venta."
         }
@@ -127,6 +129,13 @@ class Sistema {
             DetalleVenta(id = indice.toLong() + 1L, producto = producto, cantidad = entrada.value)
         }
         val venta = Venta(nombreVenta, fecha, cliente, detalles)
+        // El crédito disponible se aplica como pago, sin permitir sobrepagar la venta.
+        val cuenta = clientesInternos.getValue(idCliente)
+        val creditoAplicado = cuenta.saldoAFavor.min(venta.calcularTotal())
+        if (creditoAplicado > BigDecimal.ZERO) {
+            venta.registrarPago(creditoAplicado)
+            clientesInternos[idCliente] = cuenta.copy(saldo = cuenta.saldo - creditoAplicado)
+        }
         ventasInternas.add(venta)
         return venta
     }
@@ -139,6 +148,54 @@ class Sistema {
     fun ventasDeCliente(idCliente: Long): List<Venta> {
         requireNotNull(buscarCliente(idCliente)) { "No existe el cliente con id $idCliente." }
         return ventasInternas.filter { it.cliente.id == idCliente }
+    }
+
+    /**
+     * Registra una deuda adicional (por ejemplo, una deuda anterior al uso del sistema).
+     * Primero consume cualquier saldo a favor disponible.
+     */
+    fun registrarDeudaCliente(idCliente: Long, monto: BigDecimal): Cliente {
+        val cuenta = requireNotNull(clientesInternos[idCliente]) {
+            "No existe el cliente con id $idCliente."
+        }
+        require(monto > BigDecimal.ZERO) { "El monto de la deuda debe ser mayor que cero." }
+        clientesInternos[idCliente] = cuenta.copy(saldo = cuenta.saldo - monto)
+        return requireNotNull(buscarCliente(idCliente))
+    }
+
+    /**
+     * Cubre primero la deuda adicional y luego las ventas en orden de registro.
+     * El excedente queda como saldo a favor para las siguientes ventas.
+     */
+    fun registrarAbonoCliente(idCliente: Long, monto: BigDecimal): Cliente {
+        val cuenta = requireNotNull(clientesInternos[idCliente]) {
+            "No existe el cliente con id $idCliente."
+        }
+        require(monto > BigDecimal.ZERO) { "El monto del abono debe ser mayor que cero." }
+        val pagoDeuda = cuenta.deuda.min(monto)
+        var disponible = monto - pagoDeuda
+        for (venta in ventasInternas.filter { it.cliente.id == idCliente }) {
+            val pago = disponible.min(venta.calcularSaldoPendiente())
+            if (pago > BigDecimal.ZERO) {
+                venta.registrarPago(pago)
+                disponible -= pago
+            }
+            if (disponible.signum() == 0) break
+        }
+        clientesInternos[idCliente] = cuenta.copy(saldo = cuenta.saldo + pagoDeuda + disponible)
+        return requireNotNull(buscarCliente(idCliente))
+    }
+
+    fun calcularDeudaCliente(idCliente: Long): BigDecimal =
+        requireNotNull(buscarCliente(idCliente)) { "No existe el cliente con id $idCliente." }.deuda
+
+    fun calcularSaldoAFavorCliente(idCliente: Long): BigDecimal =
+        requireNotNull(buscarCliente(idCliente)) { "No existe el cliente con id $idCliente." }.saldoAFavor
+
+    private fun clienteConSaldoActual(cuenta: Cliente): Cliente {
+        val pendiente = ventasInternas.filter { it.cliente.id == cuenta.id }
+            .fold(BigDecimal.ZERO) { total, venta -> total + venta.calcularSaldoPendiente() }
+        return cuenta.copy(saldo = cuenta.saldo - pendiente)
     }
 
     private fun textoObligatorio(texto: String, campo: String): String {

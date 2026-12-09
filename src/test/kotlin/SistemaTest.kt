@@ -152,7 +152,7 @@ class SistemaTest {
         assertThrows(IllegalArgumentException::class.java) { sistema.eliminarProducto(cuaderno.id) }
         assertThrows(IllegalArgumentException::class.java) { sistema.eliminarCliente(ana.id) }
         assertEquals(cuaderno, sistema.buscarProducto(cuaderno.id))
-        assertEquals(ana, sistema.buscarCliente(ana.id))
+        assertEquals(ana.copy(saldo = BigDecimal("-35")), sistema.buscarCliente(ana.id))
         assertEquals(1, sistema.ventas.size)
     }
 
