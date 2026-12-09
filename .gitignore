@@ -1,0 +1,13 @@
+# Archivos locales del IDE
+.idea/
+*.iml
+local.properties
+
+# Cachés y resultados generados
+.gradle/
+.kotlin/
+build/
+out/
+
+# Se versionan la configuración de Gradle, gradlew, gradlew.bat
+# y librerias/gradle/wrapper/, incluido gradle-wrapper.jar.
