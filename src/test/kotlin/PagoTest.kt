@@ -1,4 +1,3 @@
-import java.math.BigDecimal
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -9,16 +8,16 @@ class PagoTest {
 
     @Test
     fun aceptaUnPagoDeUnCentavo() {
-        val pago = Pago(1L, fecha, BigDecimal("0.01"))
-        assertEquals(0, BigDecimal("0.01").compareTo(pago.monto))
+        val pago = Pago(1L, fecha, 1L)
+        assertEquals(1L, pago.montoCentavos)
         assertEquals(fecha, pago.fecha)
     }
 
     @Test
     fun rechazaMontoCeroONegativo() {
-        for (monto in listOf(BigDecimal.ZERO, BigDecimal("-1"))) {
+        for (montoCentavos in listOf(0L, -100L)) {
             assertThrows(IllegalArgumentException::class.java) {
-                Pago(1L, fecha, monto)
+                Pago(1L, fecha, montoCentavos)
             }
         }
     }

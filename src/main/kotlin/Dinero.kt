@@ -39,4 +39,21 @@ object Dinero {
      */
     fun centavosATexto(centavos: Long): String =
         BigDecimal.valueOf(centavos, 2).toPlainString()
+
+    /** Operaciones monetarias exactas: fallan antes de devolver un resultado fuera de rango. */
+    fun sumarCentavos(primero: Long, segundo: Long): Long =
+        operacionExacta { Math.addExact(primero, segundo) }
+
+    fun restarCentavos(primero: Long, segundo: Long): Long =
+        operacionExacta { Math.subtractExact(primero, segundo) }
+
+    fun multiplicarCentavos(centavos: Long, cantidad: Int): Long =
+        operacionExacta { Math.multiplyExact(centavos, cantidad.toLong()) }
+
+    private inline fun operacionExacta(operacion: () -> Long): Long =
+        try {
+            operacion()
+        } catch (error: ArithmeticException) {
+            throw IllegalArgumentException("El resultado monetario en centavos está fuera del rango de Long.", error)
+        }
 }
