@@ -1,4 +1,3 @@
-import java.math.BigDecimal
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,13 +11,13 @@ class SistemaTest {
     private val fecha = LocalDateTime.of(2026, 11, 24, 10, 0)
 
     private fun producto(nombre: String = "Cuaderno") =
-        sistema.registrarProducto(nombre, BigDecimal("20"), BigDecimal("35"))
+        sistema.registrarProducto(nombre, 2000L, 3500L)
 
     private fun cliente(nombre: String = "Ana") =
         sistema.registrarCliente(nombre, "5551234567")
 
-    private fun assertImporte(esperado: String, actual: BigDecimal) {
-        assertEquals(0, BigDecimal(esperado).compareTo(actual))
+    private fun assertImporte(esperado: Long, actual: Long) {
+        assertEquals(esperado, actual)
     }
 
     @Test
@@ -47,10 +46,10 @@ class SistemaTest {
     fun rechazaAltasDeProductosInvalidosSinAlterarCatalogo() {
         assertThrows(IllegalArgumentException::class.java) { producto(" ") }
         assertThrows(IllegalArgumentException::class.java) {
-            sistema.registrarProducto("X", BigDecimal("-1"), BigDecimal("35"))
+            sistema.registrarProducto("X", -100L, 3500L)
         }
         assertThrows(IllegalArgumentException::class.java) {
-            sistema.registrarProducto("X", BigDecimal("20"), BigDecimal("-1"))
+            sistema.registrarProducto("X", 2000L, -100L)
         }
         assertTrue(sistema.productos.isEmpty())
         assertEquals(1L, producto().id)
@@ -60,18 +59,18 @@ class SistemaTest {
     fun modificaProductoYConservaElRegistroSiLaEdicionFalla() {
         val original = producto()
         val nuevo =
-            sistema.modificarProducto(original.id, " Agenda ", BigDecimal("25"), BigDecimal("40"))
+            sistema.modificarProducto(original.id, " Agenda ", 2500L, 4000L)
         assertEquals(original.id, nuevo.id)
         assertEquals("Agenda", nuevo.nombre)
         assertEquals(nuevo, sistema.buscarProducto(original.id))
         assertThrows(IllegalArgumentException::class.java) {
-            sistema.modificarProducto(original.id, "Otra", BigDecimal("-1"), BigDecimal("40"))
+            sistema.modificarProducto(original.id, "Otra", -100L, 4000L)
         }
         assertThrows(IllegalArgumentException::class.java) {
-            sistema.modificarProducto(original.id, " ", BigDecimal("25"), BigDecimal("40"))
+            sistema.modificarProducto(original.id, " ", 2500L, 4000L)
         }
         assertThrows(IllegalArgumentException::class.java) {
-            sistema.modificarProducto(999L, "Otra", BigDecimal("25"), BigDecimal("40"))
+            sistema.modificarProducto(999L, "Otra", 2500L, 4000L)
         }
         assertEquals(listOf(nuevo), sistema.productos)
     }
@@ -109,7 +108,7 @@ class SistemaTest {
     fun creaVentaConProductosRegistradosYCantidades() {
         val ana = cliente()
         val cuaderno = producto()
-        val lapiz = sistema.registrarProducto("Lapiz", BigDecimal("2"), BigDecimal("5"))
+        val lapiz = sistema.registrarProducto("Lapiz", 200L, 500L)
         val venta = sistema.crearVenta(
             " Venta escolar ",
             ana.id,
@@ -120,8 +119,8 @@ class SistemaTest {
         assertEquals(fecha, venta.fecha)
         assertEquals(ana, venta.cliente)
         assertEquals(listOf(1L, 2L), venta.detalles.map { it.id })
-        assertImporte("85", venta.calcularTotal())
-        assertImporte("39", venta.calcularGanancia())
+        assertImporte(8500L, venta.calcularTotal())
+        assertImporte(3900L, venta.calcularGanancia())
         assertEquals(listOf(venta), sistema.ventas)
     }
 
@@ -130,17 +129,17 @@ class SistemaTest {
         val ana = cliente()
         val cuaderno = producto()
         val anterior = sistema.crearVenta("Primera", ana.id, mapOf(cuaderno.id to 2), fecha)
-        sistema.modificarProducto(cuaderno.id, "Agenda", BigDecimal("30"), BigDecimal("50"))
+        sistema.modificarProducto(cuaderno.id, "Agenda", 3000L, 5000L)
         sistema.modificarCliente(ana.id, "Ana Maria", "999")
         val nueva = sistema.crearVenta("Segunda", ana.id, mapOf(cuaderno.id to 2), fecha)
         assertEquals("Cuaderno", anterior.detalles.single().producto.nombre)
         assertEquals("Ana", anterior.cliente.nombre)
-        assertImporte("70", anterior.calcularTotal())
-        assertImporte("30", anterior.calcularGanancia())
+        assertImporte(7000L, anterior.calcularTotal())
+        assertImporte(3000L, anterior.calcularGanancia())
         assertEquals("Agenda", nueva.detalles.single().producto.nombre)
         assertEquals("Ana Maria", nueva.cliente.nombre)
-        assertImporte("100", nueva.calcularTotal())
-        assertImporte("40", nueva.calcularGanancia())
+        assertImporte(10000L, nueva.calcularTotal())
+        assertImporte(4000L, nueva.calcularGanancia())
         assertEquals(listOf(anterior, nueva), sistema.ventasDeCliente(ana.id))
     }
 
@@ -152,7 +151,7 @@ class SistemaTest {
         assertThrows(IllegalArgumentException::class.java) { sistema.eliminarProducto(cuaderno.id) }
         assertThrows(IllegalArgumentException::class.java) { sistema.eliminarCliente(ana.id) }
         assertEquals(cuaderno, sistema.buscarProducto(cuaderno.id))
-        assertEquals(ana.copy(saldo = BigDecimal("-35")), sistema.buscarCliente(ana.id))
+        assertEquals(ana.copy(saldoCentavos = -3500L), sistema.buscarCliente(ana.id))
         assertEquals(1, sistema.ventas.size)
     }
 

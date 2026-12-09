@@ -1,23 +1,22 @@
-import java.math.BigDecimal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class DetalleVentaTest {
-    private val producto = Producto(1L, "Cuaderno", BigDecimal("20.10"), BigDecimal("35.25"))
+    private val producto = Producto(1L, "Cuaderno", 2010L, 3525L)
 
     @Test
     fun calculaSubtotalYGananciaParaVariasUnidades() {
         val detalle = DetalleVenta(1L, producto, 3)
-        assertEquals(0, BigDecimal("105.75").compareTo(detalle.calcularSubtotal()))
-        assertEquals(0, BigDecimal("45.45").compareTo(detalle.calcularGanancia()))
+        assertEquals(10575L, detalle.calcularSubtotal())
+        assertEquals(4545L, detalle.calcularGanancia())
     }
 
     @Test
     fun usaLosImportesAcordadosEnElDetalle() {
-        val detalle = DetalleVenta(1L, producto, 2, BigDecimal("30"), BigDecimal("18"))
-        assertEquals(0, BigDecimal("60").compareTo(detalle.calcularSubtotal()))
-        assertEquals(0, BigDecimal("24").compareTo(detalle.calcularGanancia()))
+        val detalle = DetalleVenta(1L, producto, 2, 3000L, 1800L)
+        assertEquals(6000L, detalle.calcularSubtotal())
+        assertEquals(2400L, detalle.calcularGanancia())
     }
 
     @Test
@@ -32,10 +31,10 @@ class DetalleVentaTest {
     @Test
     fun rechazaImportesUnitariosNegativos() {
         assertThrows(IllegalArgumentException::class.java) {
-            DetalleVenta(1L, producto, 1, precioUnitario = BigDecimal("-1"))
+            DetalleVenta(1L, producto, 1, precioUnitarioCentavos = -100L)
         }
         assertThrows(IllegalArgumentException::class.java) {
-            DetalleVenta(1L, producto, 1, costoUnitario = BigDecimal("-1"))
+            DetalleVenta(1L, producto, 1, costoUnitarioCentavos = -100L)
         }
     }
 }

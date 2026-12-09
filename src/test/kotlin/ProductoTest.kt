@@ -1,4 +1,3 @@
-import java.math.BigDecimal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -6,27 +5,27 @@ import org.junit.Test
 class ProductoTest {
     @Test
     fun calculaGananciaConCentavos() {
-        val producto = Producto(1L, "Cuaderno", BigDecimal("20.10"), BigDecimal("35.25"))
-        assertEquals(0, BigDecimal("15.15").compareTo(producto.calcularGananciaUnitaria()))
+        val producto = Producto(1L, "Cuaderno", 2010L, 3525L)
+        assertEquals(1515L, producto.calcularGananciaUnitaria())
     }
 
     @Test
     fun permiteUnaVentaConPerdida() {
-        val producto = Producto(1L, "Cuaderno", BigDecimal("20"), BigDecimal("15"))
-        assertEquals(0, BigDecimal("-5").compareTo(producto.calcularGananciaUnitaria()))
+        val producto = Producto(1L, "Cuaderno", 2000L, 1500L)
+        assertEquals(-500L, producto.calcularGananciaUnitaria())
     }
 
     @Test
     fun rechazaCostoNegativo() {
         assertThrows(IllegalArgumentException::class.java) {
-            Producto(1L, "Cuaderno", BigDecimal("-1"), BigDecimal("15"))
+            Producto(1L, "Cuaderno", -100L, 1500L)
         }
     }
 
     @Test
     fun rechazaPrecioNegativo() {
         assertThrows(IllegalArgumentException::class.java) {
-            Producto(1L, "Cuaderno", BigDecimal("10"), BigDecimal("-1"))
+            Producto(1L, "Cuaderno", 1000L, -100L)
         }
     }
 }

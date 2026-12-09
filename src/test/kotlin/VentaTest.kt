@@ -1,4 +1,3 @@
-import java.math.BigDecimal
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -9,8 +8,8 @@ import org.junit.Test
 class VentaTest {
     private val cliente = Cliente(1L, "Ana", "5551234567")
     private val fecha = LocalDateTime.of(2026, 11, 17, 10, 0)
-    private val cuaderno = Producto(1L, "Cuaderno", BigDecimal("20"), BigDecimal("35"))
-    private val lapiz = Producto(2L, "Lapiz", BigDecimal("2"), BigDecimal("5"))
+    private val cuaderno = Producto(1L, "Cuaderno", 2000L, 3500L)
+    private val lapiz = Producto(2L, "Lapiz", 200L, 500L)
 
     private fun nuevaVenta(): Venta = Venta(
         nombre = "Venta de Ana",
@@ -19,17 +18,16 @@ class VentaTest {
         detallesIniciales = listOf(DetalleVenta(1L, cuaderno, 2))
     )
 
-    private fun assertImporte(esperado: String, actual: BigDecimal) {
-        assertEquals("Importe esperado: $esperado; obtenido: $actual",
-            0, BigDecimal(esperado).compareTo(actual))
+    private fun assertImporte(esperado: Long, actual: Long) {
+        assertEquals(esperado, actual)
     }
 
     @Test
     fun calculaTotalesAlAgregarOtroProducto() {
         val venta = nuevaVenta()
         venta.agregarProducto(lapiz, 3)
-        assertImporte("85", venta.calcularTotal())
-        assertImporte("39", venta.calcularGanancia())
+        assertImporte(8500L, venta.calcularTotal())
+        assertImporte(3900L, venta.calcularGanancia())
         assertEquals(2, venta.detalles.map { it.id }.distinct().size)
     }
 
@@ -37,11 +35,11 @@ class VentaTest {
     fun registraAbonoYLiquidaConUnSegundoPago() {
         val venta = nuevaVenta()
         assertFalse(venta.estaPagada())
-        venta.registrarPago(BigDecimal("20"))
-        assertImporte("50", venta.calcularSaldoPendiente())
+        venta.registrarPago(2000L)
+        assertImporte(5000L, venta.calcularSaldoPendiente())
         assertFalse(venta.estaPagada())
-        venta.registrarPago(BigDecimal("50.00"))
-        assertImporte("0", venta.calcularSaldoPendiente())
+        venta.registrarPago(5000L)
+        assertImporte(0L, venta.calcularSaldoPendiente())
         assertTrue(venta.estaPagada())
         assertEquals(2, venta.pagos.size)
         assertEquals(2, venta.pagos.map { it.id }.distinct().size)
@@ -50,13 +48,13 @@ class VentaTest {
     @Test
     fun rechazaPagosInvalidosSinRegistrarlos() {
         val venta = nuevaVenta()
-        for (monto in listOf("0", "-1", "70.01")) {
+        for (montoCentavos in listOf(0L, -100L, 7001L)) {
             assertThrows(IllegalArgumentException::class.java) {
-                venta.registrarPago(BigDecimal(monto))
+                venta.registrarPago(montoCentavos)
             }
         }
         assertTrue(venta.pagos.isEmpty())
-        assertImporte("70", venta.calcularSaldoPendiente())
+        assertImporte(7000L, venta.calcularSaldoPendiente())
     }
 
     @Test
@@ -65,8 +63,8 @@ class VentaTest {
         venta.agregarProducto(lapiz, 3)
         venta.quitarProducto("Cuaderno")
         assertEquals(listOf(lapiz), venta.detalles.map { it.producto })
-        assertImporte("15", venta.calcularTotal())
-        assertImporte("9", venta.calcularGanancia())
+        assertImporte(1500L, venta.calcularTotal())
+        assertImporte(900L, venta.calcularGanancia())
     }
 
     @Test
@@ -75,7 +73,7 @@ class VentaTest {
         assertThrows(IllegalArgumentException::class.java) {
             venta.quitarProducto("Cuaderno")
         }
-        assertImporte("70", venta.calcularTotal())
+        assertImporte(7000L, venta.calcularTotal())
         assertEquals(1, venta.detalles.size)
     }
 
@@ -83,12 +81,12 @@ class VentaTest {
     fun noPermiteReducirElTotalPorDebajoDeLoPagado() {
         val venta = nuevaVenta()
         venta.agregarProducto(lapiz, 1)
-        venta.registrarPago(BigDecimal("71"))
+        venta.registrarPago(7100L)
         assertThrows(IllegalArgumentException::class.java) {
             venta.quitarProducto("Lapiz")
         }
-        assertImporte("75", venta.calcularTotal())
-        assertImporte("4", venta.calcularSaldoPendiente())
+        assertImporte(7500L, venta.calcularTotal())
+        assertImporte(400L, venta.calcularSaldoPendiente())
         assertEquals(2, venta.detalles.size)
     }
 
@@ -112,6 +110,6 @@ class VentaTest {
         venta.agregarProducto(lapiz, 1)
         assertEquals(1, anteriores.size)
         assertEquals(2, venta.detalles.size)
-        assertImporte("75", venta.calcularTotal())
+        assertImporte(7500L, venta.calcularTotal())
     }
 }
