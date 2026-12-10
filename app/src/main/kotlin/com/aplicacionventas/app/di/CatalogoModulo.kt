@@ -1,0 +1,26 @@
+package com.aplicacionventas.app.di
+
+import android.content.Context
+import androidx.room.Room
+import com.aplicacionventas.app.data.CatalogoRepositorio
+import com.aplicacionventas.app.data.RepositorioCatalogoRoom
+import com.aplicacionventas.app.data.local.VentasDatabase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object CatalogoModulo {
+    @Provides
+    @Singleton
+    fun proporcionarBase(@ApplicationContext contexto: Context): VentasDatabase =
+        Room.databaseBuilder(contexto, VentasDatabase::class.java, "ventas.db").build()
+
+    @Provides
+    @Singleton
+    fun proporcionarRepositorio(base: VentasDatabase): CatalogoRepositorio = RepositorioCatalogoRoom(base)
+}
