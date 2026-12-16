@@ -17,6 +17,11 @@ import javax.inject.Singleton
 object CatalogoModulo {
     @Provides
     @Singleton
+    fun proporcionarHistorial(base: VentasDatabase): com.aplicacionventas.app.data.HistorialRepositorio =
+        com.aplicacionventas.app.data.HistorialRepositorioRoom(base)
+
+    @Provides
+    @Singleton
     fun proporcionarVentas(base: VentasDatabase): com.aplicacionventas.app.data.VentasRepositorio =
         com.aplicacionventas.app.data.VentasRepositorioRoom(base)
 
