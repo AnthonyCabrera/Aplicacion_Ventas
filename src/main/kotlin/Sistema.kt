@@ -67,11 +67,11 @@ class Sistema {
         return productosInternos.remove(id) != null
     }
 
-    fun registrarCliente(nombre: String, telefono: String): Cliente {
+    fun registrarCliente(nombre: String, telefono: String = ""): Cliente {
         val cliente = Cliente(
             id = siguienteIdCliente,
             nombre = textoObligatorio(nombre, "El nombre del cliente"),
-            telefono = textoObligatorio(telefono, "El teléfono")
+            telefono = telefono.trim()
         )
         clientesInternos[cliente.id] = cliente
         siguienteIdCliente++
@@ -89,7 +89,7 @@ class Sistema {
         val actual = requireNotNull(clientesInternos[id]) { "No existe el cliente con id $id." }
         val actualizado = actual.copy(
             nombre = textoObligatorio(nombre, "El nombre del cliente"),
-            telefono = textoObligatorio(telefono, "El teléfono")
+            telefono = telefono.trim()
         )
         val resultado = clienteConSaldoActual(actualizado)
         clientesInternos[id] = actualizado

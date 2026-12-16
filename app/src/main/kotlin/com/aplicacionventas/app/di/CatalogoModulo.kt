@@ -17,6 +17,11 @@ import javax.inject.Singleton
 object CatalogoModulo {
     @Provides
     @Singleton
+    fun proporcionarVentas(base: VentasDatabase): com.aplicacionventas.app.data.VentasRepositorio =
+        com.aplicacionventas.app.data.VentasRepositorioRoom(base)
+
+    @Provides
+    @Singleton
     fun proporcionarBase(@ApplicationContext contexto: Context): VentasDatabase =
         Room.databaseBuilder(contexto, VentasDatabase::class.java, "ventas.db").build()
 

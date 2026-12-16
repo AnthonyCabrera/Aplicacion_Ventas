@@ -3,7 +3,8 @@ data class Producto(
     val id: Long,
     val nombre: String,
     val costoCompraCentavos: Long,
-    val precioVentaCentavos: Long
+    val precioVentaCentavos: Long,
+    val activo: Boolean = true
 ) {
     init {
         require(costoCompraCentavos >= 0L) { "El costo de compra no puede ser negativo." }

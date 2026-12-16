@@ -12,7 +12,7 @@
     <string name="catalogos_conteo">Productos activos: %1$d · Clientes: %2$d</string>
     <string name="acerca_accion">Acerca de Ventas</string>
     <string name="acerca_titulo">Un lugar para tus ventas</string>
-    <string name="acerca_descripcion">Ventas permite organizar productos y clientes de tu negocio. Los importes se expresan en pesos mexicanos. El registro de ventas y cobros llegará en las siguientes etapas.</string>
+    <string name="acerca_descripcion">Ventas permite organizar productos y clientes de tu negocio. Los importes se expresan en pesos mexicanos. Registra ventas con pago completo, parcial o fiado. La consulta del historial y los abonos posteriores llegarán en las siguientes etapas.</string>
     <string name="cerrar">Cerrar</string>
     <string name="reintentar">Reintentar</string>
     <string name="nuevo_producto">Nuevo producto</string>

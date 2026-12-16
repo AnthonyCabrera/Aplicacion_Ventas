@@ -88,7 +88,6 @@ class SistemaTest {
     @Test
     fun rechazaDatosDeClienteVaciosSinGuardarCambiosParciales() {
         assertThrows(IllegalArgumentException::class.java) { cliente(" ") }
-        assertThrows(IllegalArgumentException::class.java) { sistema.registrarCliente("Ana", " ") }
         assertTrue(sistema.clientes.isEmpty())
         val original = cliente()
         assertEquals(1L, original.id)
@@ -96,12 +95,20 @@ class SistemaTest {
             sistema.modificarCliente(original.id, " ", "555")
         }
         assertThrows(IllegalArgumentException::class.java) {
-            sistema.modificarCliente(original.id, "Maria", " ")
-        }
-        assertThrows(IllegalArgumentException::class.java) {
             sistema.modificarCliente(999L, "Maria", "555")
         }
         assertEquals(listOf(original), sistema.clientes)
+    }
+
+    @Test
+    fun permiteTelefonoOpcionalAlCrearYEditarCliente() {
+        val ana = sistema.registrarCliente(" Ana ")
+        assertEquals("", ana.telefono)
+        assertEquals("Ana", ana.nombre)
+        val actualizado = sistema.modificarCliente(ana.id, "Ana Maria", "   ")
+        assertEquals("", actualizado.telefono)
+        assertEquals(ana.id, actualizado.id)
+        assertEquals(listOf(actualizado), sistema.clientes)
     }
 
     @Test

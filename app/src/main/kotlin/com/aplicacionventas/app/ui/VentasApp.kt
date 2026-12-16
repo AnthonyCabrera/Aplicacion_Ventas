@@ -1,0 +1,102 @@
+package com.aplicacionventas.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.rememberNavigationEventState
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.aplicacionventas.app.ui.venta.*
+import com.aplicacionventas.app.R
+import com.aplicacionventas.app.ui.catalogo.*
+
+private enum class Seccion(val texto: Int, val icono: Int) {
+    INICIO(R.string.inicio, R.drawable.ic_venta),
+    PRODUCTOS(R.string.productos, R.drawable.ic_producto),
+    CLIENTES(R.string.clientes, R.drawable.ic_cliente)
+}
+
+@Composable
+fun VentasApp(modelo: CatalogoViewModel) {
+    val venta: VentaViewModel = hiltViewModel()
+    val estadoVenta by venta.estado.collectAsStateWithLifecycle()
+    val estado by modelo.estado.collectAsStateWithLifecycle()
+    val editor by modelo.editor.collectAsStateWithLifecycle()
+    val operando by modelo.operando.collectAsStateWithLifecycle()
+    val mensaje by modelo.mensaje.collectAsStateWithLifecycle()
+    var seccionNombre by rememberSaveable { mutableStateOf(Seccion.INICIO.name) }
+    val seccion = Seccion.valueOf(seccionNombre)
+    val estadosPantallas = rememberSaveableStateHolder()
+    val avisos = remember { SnackbarHostState() }
+    LaunchedEffect(mensaje) {
+        mensaje?.let { avisos.showSnackbar(it); modelo.consumirMensaje(it) }
+    }
+    val despachador = rememberNavigationEventDispatcherOwner(
+        enabled = seccion != Seccion.INICIO && !editor.abierto && !estadoVenta.abierto
+    )
+    CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides despachador) {
+        NavigationBackHandler(
+            state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+            isBackEnabled = seccion != Seccion.INICIO && !editor.abierto && !estadoVenta.abierto,
+            onBackCompleted = { seccionNombre = Seccion.INICIO.name }
+        )
+    }
+    val tecladoVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            contentWindowInsets = WindowInsets.safeDrawing,
+            snackbarHost = { SnackbarHost(avisos) },
+            floatingActionButton = { ExtendedFloatingActionButton(onClick = venta::abrir) { Text("Nueva venta") } },
+            bottomBar = {
+                if (!tecladoVisible) NavigationBar {
+                    Seccion.entries.forEach { destino ->
+                        NavigationBarItem(
+                            selected = seccion == destino,
+                            onClick = { seccionNombre = destino.name },
+                            icon = { Icon(painterResource(destino.icono), contentDescription = null) },
+                            label = { Text(stringResource(destino.texto)) }
+                        )
+                    }
+                }
+            }
+        ) { margenes ->
+            estadosPantallas.SaveableStateProvider(seccion.name) {
+                when (seccion) {
+                    Seccion.INICIO -> InicioPantalla(
+                        margenes, estado,
+                        { seccionNombre = Seccion.PRODUCTOS.name },
+                        { seccionNombre = Seccion.CLIENTES.name },
+                        modelo::recargar
+                    )
+                    else -> CatalogoPantalla(
+                        tipo = if (seccion == Seccion.PRODUCTOS) TipoCatalogo.PRODUCTOS else TipoCatalogo.CLIENTES,
+                        estado = estado, operando = operando, margenes = margenes,
+                        crear = {
+                            if (seccion == Seccion.PRODUCTOS) modelo.abrirProducto() else modelo.abrirCliente()
+                        },
+                        editarProducto = modelo::abrirProducto,
+                        editarCliente = modelo::abrirCliente,
+                        cambiarActivo = modelo::cambiarActivo,
+                        reintentar = modelo::recargar
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)))
+    }
+    if (estadoVenta.abierto) NuevaVentaDialogo(venta, estadoVenta, estado,
+        crearCliente = { modelo.abrirCliente() }, reintentar = modelo::recargar)
+    if (editor.abierto) EditorCatalogoDialogo(editor, modelo)
+}

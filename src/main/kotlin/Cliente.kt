@@ -2,7 +2,7 @@
 data class Cliente(
     val id: Long,
     val nombre: String,
-    val telefono: String,
+    val telefono: String = "",
     /** Positivo: saldo a favor. Negativo: deuda. Cero: cuenta liquidada. */
     val saldoCentavos: Long = 0L
 ) {
