@@ -13,4 +13,8 @@ interface VentasDao {
     @Transaction
     @Query("SELECT * FROM ventas ORDER BY id")
     suspend fun todas(): List<VentaCompleta>
+
+    @Transaction
+    @Query("SELECT * FROM ventas ORDER BY fechaEpochMillis DESC, id DESC")
+    fun observarHistorial(): kotlinx.coroutines.flow.Flow<List<VentaCompleta>>
 }
