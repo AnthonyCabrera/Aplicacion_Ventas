@@ -19,6 +19,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.aplicacionventas.app.ui.venta.*
 import com.aplicacionventas.app.ui.historial.*
+import com.aplicacionventas.app.ui.deudas.*
 import com.aplicacionventas.app.R
 import com.aplicacionventas.app.ui.catalogo.*
 
@@ -26,7 +27,8 @@ private enum class Seccion(val texto: Int, val icono: Int) {
     INICIO(R.string.inicio, R.drawable.ic_venta),
     PRODUCTOS(R.string.productos, R.drawable.ic_producto),
     CLIENTES(R.string.clientes, R.drawable.ic_cliente),
-    HISTORIAL(R.string.historial, R.drawable.ic_venta)
+    HISTORIAL(R.string.historial, R.drawable.ic_venta),
+    DEUDAS(R.string.deudas, R.drawable.ic_deuda)
 }
 
 @Composable
@@ -36,6 +38,9 @@ fun VentasApp(modelo: CatalogoViewModel) {
     val historial: HistorialViewModel = hiltViewModel()
     val estadoHistorial by historial.estado.collectAsStateWithLifecycle()
     val ventaSeleccionada by historial.seleccionada.collectAsStateWithLifecycle()
+    val deudas: DeudasViewModel = hiltViewModel()
+    val estadoDeudas by deudas.estado.collectAsStateWithLifecycle()
+    val abono by deudas.formulario.collectAsStateWithLifecycle()
     val estado by modelo.estado.collectAsStateWithLifecycle()
     val editor by modelo.editor.collectAsStateWithLifecycle()
     val operando by modelo.operando.collectAsStateWithLifecycle()
@@ -48,12 +53,12 @@ fun VentasApp(modelo: CatalogoViewModel) {
         mensaje?.let { avisos.showSnackbar(it); modelo.consumirMensaje(it) }
     }
     val despachador = rememberNavigationEventDispatcherOwner(
-        enabled = seccion != Seccion.INICIO && !editor.abierto && !estadoVenta.abierto && ventaSeleccionada == null
+        enabled = seccion != Seccion.INICIO && !editor.abierto && !estadoVenta.abierto && ventaSeleccionada == null && !abono.abierto
     )
     CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides despachador) {
         NavigationBackHandler(
             state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
-            isBackEnabled = seccion != Seccion.INICIO && !editor.abierto && !estadoVenta.abierto && ventaSeleccionada == null,
+            isBackEnabled = seccion != Seccion.INICIO && !editor.abierto && !estadoVenta.abierto && ventaSeleccionada == null && !abono.abierto,
             onBackCompleted = { seccionNombre = Seccion.INICIO.name }
         )
     }
@@ -85,6 +90,7 @@ fun VentasApp(modelo: CatalogoViewModel) {
                         modelo::recargar
                     )
                     Seccion.HISTORIAL -> HistorialPantalla(estadoHistorial, margenes, historial)
+                    Seccion.DEUDAS -> DeudasPantalla(estadoDeudas, margenes, deudas, historial::abrir)
                     else -> CatalogoPantalla(
                         tipo = if (seccion == Seccion.PRODUCTOS) TipoCatalogo.PRODUCTOS else TipoCatalogo.CLIENTES,
                         estado = estado, operando = operando, margenes = margenes,
@@ -102,8 +108,9 @@ fun VentasApp(modelo: CatalogoViewModel) {
         Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)))
     }
-    ventaSeleccionada?.let { DetalleVentaDialogo(it, estadoHistorial, historial::cerrar, historial::reintentar) }
+    ventaSeleccionada?.let { DetalleVentaDialogo(it, estadoHistorial, historial::cerrar, historial::reintentar, deudas::abrir) }
     if (estadoVenta.abierto) NuevaVentaDialogo(venta, estadoVenta, estado,
         crearCliente = { modelo.abrirCliente() }, reintentar = modelo::recargar)
     if (editor.abierto) EditorCatalogoDialogo(editor, modelo)
+    if (abono.abierto) AbonoDialogo(abono, estadoDeudas, deudas)
 }
