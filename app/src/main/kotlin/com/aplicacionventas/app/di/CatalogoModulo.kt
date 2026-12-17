@@ -17,6 +17,21 @@ import javax.inject.Singleton
 object CatalogoModulo {
     @Provides
     @Singleton
+    fun proporcionarReloj(): java.time.Clock = java.time.Clock.systemUTC()
+
+    @Provides
+    @Singleton
+    fun proporcionarResumen(deudas: com.aplicacionventas.app.data.DeudasRepositorio):
+        com.aplicacionventas.app.data.ResumenRepositorio =
+        com.aplicacionventas.app.data.ResumenRepositorioCuentas(deudas)
+
+    @Provides
+    @Singleton
+    fun proporcionarDeudas(base: VentasDatabase): com.aplicacionventas.app.data.DeudasRepositorio =
+        com.aplicacionventas.app.data.DeudasRepositorioRoom(base)
+
+    @Provides
+    @Singleton
     fun proporcionarHistorial(base: VentasDatabase): com.aplicacionventas.app.data.HistorialRepositorio =
         com.aplicacionventas.app.data.HistorialRepositorioRoom(base)
 

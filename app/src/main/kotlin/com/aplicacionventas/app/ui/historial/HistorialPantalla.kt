@@ -123,7 +123,8 @@ fun HistorialPantalla(s: EstadoHistorial, margenes: PaddingValues, vm: Historial
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DetalleVentaDialogo(id: Long, s: EstadoHistorial, cerrar: () -> Unit, reintentar: () -> Unit) {
+fun DetalleVentaDialogo(id: Long, s: EstadoHistorial, cerrar: () -> Unit, reintentar: () -> Unit,
+    abonar: (Long) -> Unit) {
     val direccion = LocalLayoutDirection.current
     val v = s.ventas.find { it.registro.venta.id == id }
     Dialog(onDismissRequest = cerrar, properties = DialogProperties(
@@ -154,7 +155,7 @@ fun DetalleVentaDialogo(id: Long, s: EstadoHistorial, cerrar: () -> Unit, reinte
                             Text("Cliente: ${v.registro.venta.clienteNombre} · ID ${v.registro.venta.clienteId}")
                             Text("Fecha: ${fecha(v.registro.venta.fechaEpochMillis)}")
                             Text("Zona horaria: ${ZoneId.systemDefault().id}")
-                            Text("Venta confirmada de solo consulta. Nombres y precios corresponden al momento de la venta.")
+                            Text("Los productos confirmados no se editan. Nombres y precios corresponden al momento de la venta.")
                         }
                         item { Text("Productos", style = MaterialTheme.typography.titleLarge) }
                         items(v.registro.detalles.sortedBy { it.id }, key = { "detalle${it.id}" }) { d ->
@@ -180,13 +181,17 @@ fun DetalleVentaDialogo(id: Long, s: EstadoHistorial, cerrar: () -> Unit, reinte
                             Text("Pendiente: ${dinero(v.pendiente)}")
                             Text(if (v.liquidada) "Liquidada" else "Con deuda")
                         }
-                        item { Text("Pagos recibidos", style = MaterialTheme.typography.titleLarge) }
+                        if (!v.liquidada) item {
+                            Button(onClick = { abonar(id) }) { Text("Registrar abono") }
+                        }
+                        item { Text("Pagos y crédito aplicado", style = MaterialTheme.typography.titleLarge) }
                         if (v.registro.pagos.isEmpty()) item {
                             Text(if (v.total == 0L) "Total cero: no requiere pago." else "Sin pagos registrados.")
                         }
                         items(v.registro.pagos.sortedWith(compareBy({ it.fechaEpochMillis }, { it.id })),
                             key = { "pago${it.id}" }) { pago ->
                             Text("${fecha(pago.fechaEpochMillis)} · ${dinero(pago.importeCentavos)}")
+                            Text(if (pago.origen == "SALDO_A_FAVOR") "Saldo a favor aplicado (sin cobro nuevo)" else "Dinero recibido")
                         }
                     }
                 }

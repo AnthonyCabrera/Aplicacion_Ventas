@@ -2,6 +2,7 @@ package com.aplicacionventas.app.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -20,7 +21,8 @@ fun InicioPantalla(
     estado: EstadoCatalogo,
     verProductos: () -> Unit,
     verClientes: () -> Unit,
-    reintentar: () -> Unit
+    reintentar: () -> Unit,
+    resumen: LazyListScope.() -> Unit = {}
 ) {
     var mostrarInformacion by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -36,6 +38,7 @@ fun InicioPantalla(
                     Text(stringResource(R.string.inicio_descripcion), style = MaterialTheme.typography.bodyLarge)
                 }
             }
+            resumen()
             item {
                 Card(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -66,7 +69,7 @@ fun InicioPantalla(
                     Text(stringResource(R.string.acerca_accion))
                 }
             }
-            item { Spacer(Modifier.height(16.dp)) }
+            item { Spacer(Modifier.height(96.dp)) }
         }
     }
     if (mostrarInformacion) {
