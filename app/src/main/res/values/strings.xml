@@ -8,13 +8,13 @@
     <string name="deudas">Deudas</string>
     <string name="inicio_etiqueta">MI NEGOCIO</string>
     <string name="inicio_titulo">Tu negocio, en orden</string>
-    <string name="inicio_descripcion">Prepara tus productos y clientes para empezar a vender.</string>
+    <string name="inicio_descripcion">Consulta tus ventas y cobros del día, registra una venta o revisa quién te debe.</string>
     <string name="catalogos_titulo">Tu catálogo, a la mano</string>
     <string name="catalogos_descripcion">Agrega productos y clientes. Tus cambios confirmados se guardan en este dispositivo.</string>
     <string name="catalogos_conteo">Productos activos: %1$d · Clientes: %2$d</string>
     <string name="acerca_accion">Acerca de Ventas</string>
     <string name="acerca_titulo">Un lugar para tus ventas</string>
-    <string name="acerca_descripcion">Ventas permite organizar productos y clientes de tu negocio. Los importes se expresan en pesos mexicanos. Registra ventas con pago completo, parcial o fiado. Consulta el historial, filtra las ventas y revisa sus productos, pagos y pendiente. Consulta deudas por cliente, registra abonos y conserva o utiliza saldo a favor en una venta seleccionada.</string>
+    <string name="acerca_descripcion">Ventas permite organizar productos y clientes de tu negocio. Los importes se expresan en pesos mexicanos. Registra ventas con pago completo, parcial o fiado. Consulta el historial, filtra las ventas y revisa sus productos, pagos y pendiente. Consulta deudas por cliente, registra abonos y conserva o utiliza saldo a favor en una venta seleccionada. Inicio muestra ventas, ganancia bruta y cobros por fecha, distinguiendo el crédito utilizado.</string>
     <string name="cerrar">Cerrar</string>
     <string name="reintentar">Reintentar</string>
     <string name="nuevo_producto">Nuevo producto</string>

@@ -20,6 +20,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.aplicacionventas.app.ui.venta.*
 import com.aplicacionventas.app.ui.historial.*
 import com.aplicacionventas.app.ui.deudas.*
+import com.aplicacionventas.app.ui.resumen.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.aplicacionventas.app.R
 import com.aplicacionventas.app.ui.catalogo.*
 
@@ -41,6 +45,18 @@ fun VentasApp(modelo: CatalogoViewModel) {
     val deudas: DeudasViewModel = hiltViewModel()
     val estadoDeudas by deudas.estado.collectAsStateWithLifecycle()
     val abono by deudas.formulario.collectAsStateWithLifecycle()
+    val resumen: ResumenViewModel = hiltViewModel()
+    val estadoResumen by resumen.estado.collectAsStateWithLifecycle()
+    val fechaResumen by resumen.textoFecha.collectAsStateWithLifecycle()
+    val errorFechaResumen by resumen.errorFecha.collectAsStateWithLifecycle()
+    val ciclo = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(ciclo, resumen) {
+        val observador = LifecycleEventObserver { _, evento ->
+            if (evento == Lifecycle.Event.ON_RESUME) resumen.actualizarTiempo()
+        }
+        ciclo.addObserver(observador)
+        onDispose { ciclo.removeObserver(observador) }
+    }
     val estado by modelo.estado.collectAsStateWithLifecycle()
     val editor by modelo.editor.collectAsStateWithLifecycle()
     val operando by modelo.operando.collectAsStateWithLifecycle()
@@ -87,7 +103,12 @@ fun VentasApp(modelo: CatalogoViewModel) {
                         margenes, estado,
                         { seccionNombre = Seccion.PRODUCTOS.name },
                         { seccionNombre = Seccion.CLIENTES.name },
-                        modelo::recargar
+                        modelo::recargar,
+                        resumen = {
+                            resumenDiario(estadoResumen, fechaResumen, errorFechaResumen,
+                                resumen::escribirFecha, resumen::aplicarFecha, resumen::hoy, resumen::reintentar,
+                                venta::abrir, { seccionNombre = Seccion.DEUDAS.name })
+                        }
                     )
                     Seccion.HISTORIAL -> HistorialPantalla(estadoHistorial, margenes, historial)
                     Seccion.DEUDAS -> DeudasPantalla(estadoDeudas, margenes, deudas, historial::abrir)
