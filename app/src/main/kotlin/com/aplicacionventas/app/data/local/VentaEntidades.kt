@@ -36,7 +36,8 @@ data class PagoEntidad(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val ventaId: Long,
     val importeCentavos: Long,
-    val fechaEpochMillis: Long
+    val fechaEpochMillis: Long,
+    @ColumnInfo(defaultValue = "'EFECTIVO'") val origen: String = "EFECTIVO"
 )
 
 data class VentaCompleta(
