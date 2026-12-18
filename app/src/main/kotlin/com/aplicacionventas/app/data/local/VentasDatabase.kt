@@ -11,6 +11,7 @@ import androidx.room.RoomDatabase
     exportSchema = true
 )
 abstract class VentasDatabase : RoomDatabase() {
+    abstract fun exportacionDao(): ExportacionDao
     abstract fun cuentasDao(): CuentasDao
     abstract fun ventasDao(): VentasDao
     abstract fun catalogoDao(): CatalogoDao
