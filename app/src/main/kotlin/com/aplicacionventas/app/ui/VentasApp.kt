@@ -1,5 +1,10 @@
 package com.aplicacionventas.app.ui
 
+import android.content.ActivityNotFoundException
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.aplicacionventas.app.data.exportacion.MIME_XLSX
+import com.aplicacionventas.app.ui.exportacion.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -45,6 +50,10 @@ fun VentasApp(modelo: CatalogoViewModel) {
     val deudas: DeudasViewModel = hiltViewModel()
     val estadoDeudas by deudas.estado.collectAsStateWithLifecycle()
     val abono by deudas.formulario.collectAsStateWithLifecycle()
+    val exportacion: ExportacionViewModel = hiltViewModel()
+    val estadoExportacion by exportacion.estado.collectAsStateWithLifecycle()
+    val guardarXlsx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(MIME_XLSX),
+        onResult = exportacion::recibirDestino)
     val resumen: ResumenViewModel = hiltViewModel()
     val estadoResumen by resumen.estado.collectAsStateWithLifecycle()
     val fechaResumen by resumen.textoFecha.collectAsStateWithLifecycle()
@@ -108,6 +117,18 @@ fun VentasApp(modelo: CatalogoViewModel) {
                             resumenDiario(estadoResumen, fechaResumen, errorFechaResumen,
                                 resumen::escribirFecha, resumen::aplicarFecha, resumen::hoy, resumen::reintentar,
                                 venta::abrir, { seccionNombre = Seccion.DEUDAS.name })
+                        },
+                        exportacion = {
+                            ExportacionTarjeta(estadoExportacion, estadoResumen.fecha,
+                                preparar = { exportacion.preparar(estadoResumen.fecha, estadoResumen.zona) },
+                                guardar = {
+                                    exportacion.elegirDestino()?.let { nombre ->
+                                        try { guardarXlsx.launch(nombre) }
+                                        catch (_: ActivityNotFoundException) { exportacion.falloSelector() }
+                                        catch (_: SecurityException) { exportacion.falloSelector() }
+                                    }
+                                },
+                                descartar = exportacion::descartar)
                         }
                     )
                     Seccion.HISTORIAL -> HistorialPantalla(estadoHistorial, margenes, historial)

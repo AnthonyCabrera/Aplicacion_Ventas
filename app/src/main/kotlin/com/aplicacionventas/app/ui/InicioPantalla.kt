@@ -22,7 +22,8 @@ fun InicioPantalla(
     verProductos: () -> Unit,
     verClientes: () -> Unit,
     reintentar: () -> Unit,
-    resumen: LazyListScope.() -> Unit = {}
+    resumen: LazyListScope.() -> Unit = {},
+    exportacion: @Composable () -> Unit = {}
 ) {
     var mostrarInformacion by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -39,6 +40,7 @@ fun InicioPantalla(
                 }
             }
             resumen()
+            item { exportacion() }
             item {
                 Card(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
