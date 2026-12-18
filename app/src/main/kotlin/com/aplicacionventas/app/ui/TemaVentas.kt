@@ -8,25 +8,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val coloresClaros = lightColorScheme(
-    primary = Color(0xFF245B50),
+    primary = Color(0xff3e2723),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFB8ECD8),
-    secondary = Color(0xFF52655B),
-    background = Color(0xFFF7FAF5),
-    surface = Color(0xFFF7FAF5),
-    surfaceContainer = Color(0xFFEAF1EB),
-    onSurface = Color(0xFF17201B),
-    onSurfaceVariant = Color(0xFF435249)
+    primaryContainer = Color(0xFF5A5177),
+    secondary = Color(0xFF6D5A9F),
+    background = Color(0xFF002440),
+    surface = Color(0xFF171F50),
+    surfaceContainer = Color(0xFF312761),
+    onSurface = Color(0xFF51367C),
+    onSurfaceVariant = Color(0xFF8F4993)
 )
 
 private val coloresOscuros = darkColorScheme(
-    primary = Color(0xFF9AD3BF),
-    onPrimary = Color(0xFF00382E),
-    primaryContainer = Color(0xFF175144),
+    primary = Color(0xFFFFFFFF),
+    onPrimary = Color(0xFF002238),
+    primaryContainer = Color(0xFFDCCC85),
     secondary = Color(0xFFB9CCBF),
-    background = Color(0xFF101512),
-    surface = Color(0xFF101512),
-    surfaceContainer = Color(0xFF1C241F),
+    background = Color(0xFF070505),
+    surface = Color(0xFF778D82),
+    surfaceContainer = Color(0xFF192F72),
     onSurface = Color(0xFFDFE5DF),
     onSurfaceVariant = Color(0xFFBECAC1)
 )

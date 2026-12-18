@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Ventas</string>
+    <string name="app_name">SalesReg</string>
     <string name="inicio">Inicio</string>
     <string name="productos">Productos</string>
     <string name="clientes">Clientes</string>
