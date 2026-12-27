@@ -18,11 +18,11 @@ fun LazyListScope.resumenDiario(
         Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Resumen diario", style = MaterialTheme.typography.headlineSmall)
             Text("Mostrando ${if (estado.sigueHoy) "hoy: " else ""}${estado.fecha.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))}")
-            Text("Zona horaria: ${estado.zona.id}")
-            OutlinedTextField(textoFecha, escribirFecha, label = { Text("Consultar fecha (AAAA-MM-DD)") },
-                supportingText = { Text(errorFecha ?: "Escribe una fecha y pulsa Consultar, o vuelve a Hoy.") },
+            Text(estado.zona.id, style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(textoFecha, escribirFecha, label = { Text("Fecha (AAAA-MM-DD)") },
+                supportingText = { Text(errorFecha ?: "AAAA-MM-DD") },
                 isError = errorFecha != null, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Button(onClick = aplicarFecha, modifier = Modifier.fillMaxWidth()) { Text("Consultar fecha") }
+            Button(onClick = aplicarFecha, modifier = Modifier.fillMaxWidth()) { Text("Consultar") }
             OutlinedButton(onClick = hoy, modifier = Modifier.fillMaxWidth()) { Text("Hoy") }
             Button(onClick = nuevaVenta, modifier = Modifier.fillMaxWidth()) { Text("Nueva venta") }
             OutlinedButton(onClick = deudas, modifier = Modifier.fillMaxWidth()) { Text("Ver deudas") }
@@ -41,31 +41,31 @@ fun LazyListScope.resumenDiario(
         estado.datos != null -> {
             val r = estado.datos
             item(key = "ventasResumen") {
-                Indicador("Total vendido", r.vendido, "${r.numeroVentas} ventas realizadas en la fecha seleccionada.")
+                Indicador("Total vendido", r.vendido, "${r.numeroVentas} ventas")
             }
             item(key = "gananciaResumen") {
                 Indicador(if (r.gananciaBruta < 0) "Pérdida bruta" else "Ganancia bruta", r.gananciaBruta,
-                    "Precio menos costo de los productos vendidos ese día. No descuenta gastos ni equivale a dinero cobrado.")
+                    "Sin gastos")
             }
             item(key = "cobradoResumen") {
-                Indicador("Dinero cobrado ese día", r.cobrado,
-                    "Incluye abonos de ventas de otras fechas. Pagos en dinero: ${moneda(r.pagosEnDinero)}. " +
-                        "Excedentes recibidos como saldo a favor: ${moneda(r.excedentesRecibidos)}.")
+                Indicador("Cobrado", r.cobrado,
+                    "Pagos: ${moneda(r.pagosEnDinero)} · " +
+                        "Excedentes: ${moneda(r.excedentesRecibidos)}")
             }
             item(key = "creditoResumen") {
-                Indicador("Saldo a favor utilizado ese día", r.creditoAplicado,
-                    "Crédito aplicado a ventas. No es dinero nuevo recibido y no se suma a los cobros.")
+                Indicador("Crédito usado", r.creditoAplicado,
+                    "No suma a cobros")
             }
             item(key = "pendienteResumen") {
-                Indicador("Pendiente actual de las ventas de ese día", r.pendienteActualVentasDelDia,
-                    "Considera todos los pagos registrados hasta ahora, incluso posteriores. No es el saldo al cierre de aquel día.")
+                Indicador("Pendiente del día", r.pendienteActualVentasDelDia,
+                    "Saldo actual de esas ventas")
             }
             item(key = "deudaResumen") {
-                Indicador("Deuda total actual", r.deudaTotalActual,
-                    "Pendiente de todas las ventas, de cualquier fecha. No descuenta crédito que aún no se ha aplicado.")
+                Indicador("Deuda actual", r.deudaTotalActual,
+                    "Todas las fechas")
             }
             item(key = "notaResumen") {
-                Text("Cambiar la zona horaria del dispositivo puede reagrupar registros cercanos a medianoche.",
+                Text("Fechas según la zona del dispositivo.",
                     Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.bodySmall)
             }
         }

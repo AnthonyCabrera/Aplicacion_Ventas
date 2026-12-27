@@ -18,23 +18,23 @@ fun ExportacionTarjeta(
     Card(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Exportar a Excel", style = MaterialTheme.typography.headlineSmall)
-            Text("Incluye todos los productos, clientes, ventas y pagos, con deudas y saldo a favor. El resumen usará la fecha consultada: $fecha.")
-            Text("Se guardará una copia XLSX nueva. Todavía no permite importar cambios ni restaurar la app.")
+            Text(if (estado.fase == FaseExportacion.INACTIVA) "Negocio actual · Resumen: $fecha" else "Copia del negocio actual")
+            Text("Historial completo · Sin restauración", style = MaterialTheme.typography.bodySmall)
             estado.nombre?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
             estado.detalle?.let { Text(it) }
             when (estado.fase) {
                 FaseExportacion.INACTIVA ->
                     Button(onClick = preparar, modifier = Modifier.fillMaxWidth()) { Text("Preparar XLSX") }
                 FaseExportacion.LISTA -> {
-                    Text("Esta copia contiene los datos al prepararla. Para incluir cambios posteriores, descártala y prepara otra.")
+                    Text("Copia preparada. Descarta para actualizar.")
                     Button(onClick = guardar, modifier = Modifier.fillMaxWidth()) { Text("Guardar como…") }
-                    TextButton(onClick = descartar) { Text("Descartar preparación") }
+                    TextButton(onClick = descartar) { Text("Descartar") }
                 }
                 FaseExportacion.PREPARANDO, FaseExportacion.GUARDANDO -> {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                     Text(if (estado.fase == FaseExportacion.PREPARANDO) "Preparando archivo…" else "Guardando copia…")
                 }
-                FaseExportacion.ELIGIENDO -> Text("Elige dónde guardar en el selector de documentos.")
+                FaseExportacion.ELIGIENDO -> Text("Elige el destino.")
             }
             estado.mensaje?.let {
                 Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
