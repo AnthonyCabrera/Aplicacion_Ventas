@@ -1,7 +1,7 @@
 package com.aplicacionventas.app.di
 
 import android.content.Context
-import androidx.room.Room
+import com.aplicacionventas.app.data.NegociosRepositorio
 import com.aplicacionventas.app.data.CatalogoRepositorio
 import com.aplicacionventas.app.data.RepositorioCatalogoRoom
 import com.aplicacionventas.app.data.local.VentasDatabase
@@ -15,6 +15,10 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object CatalogoModulo {
+    @Provides
+    fun proporcionarExportacion(base: VentasDatabase, @ApplicationContext contexto: Context, reloj: java.time.Clock) =
+        com.aplicacionventas.app.data.exportacion.ExportacionRepositorio(base, contexto, reloj)
+
     @Provides
     @Singleton
     fun proporcionarReloj(): java.time.Clock = java.time.Clock.systemUTC()
@@ -42,8 +46,7 @@ object CatalogoModulo {
 
     @Provides
     @Singleton
-    fun proporcionarBase(@ApplicationContext contexto: Context): VentasDatabase =
-        Room.databaseBuilder(contexto, VentasDatabase::class.java, "ventas.db").build()
+    fun proporcionarBase(negocios: NegociosRepositorio): VentasDatabase = negocios.base("principal")
 
     @Provides
     @Singleton
