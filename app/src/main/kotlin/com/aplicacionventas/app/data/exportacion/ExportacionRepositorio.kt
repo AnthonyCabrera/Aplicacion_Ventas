@@ -12,7 +12,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -25,10 +24,12 @@ data class ArchivoExportado(
     val capturada: Instant, val fechaResumen: LocalDate, val zona: ZoneId
 )
 
-class ExportacionRepositorio @Inject constructor(
+class ExportacionRepositorio(
     private val base: VentasDatabase,
     @param:ApplicationContext private val contexto: Context,
-    private val reloj: Clock
+    private val reloj: Clock,
+    private val negocioId: String = "principal",
+    private val nombreNegocio: () -> String = { "Mi negocio" }
 ) {
     private companion object { val identidadLock = Any() }
 
@@ -41,7 +42,7 @@ class ExportacionRepositorio @Inject constructor(
             InstantaneaExportacion(dao.productos(), dao.clientes(), dao.ventas(),
                 dao.detalles(), dao.pagos(), dao.movimientos(), reloj.instant())
         }
-        val preferencias = contexto.getSharedPreferences("identidad_exportacion", Context.MODE_PRIVATE)
+        val preferencias = contexto.getSharedPreferences(if (negocioId == "principal") "identidad_exportacion" else "identidad_exportacion_$negocioId", Context.MODE_PRIVATE)
         val origen = synchronized(identidadLock) {
             val identidad = preferencias.getString("origen", null) ?: UUID.randomUUID().toString()
             // Confirmar persistencia incluso si un intento anterior falló después de cambiar la caché.
@@ -51,7 +52,7 @@ class ExportacionRepositorio @Inject constructor(
             identidad
         }
         val id = UUID.randomUUID().toString()
-        val hojas = instantanea.hojas(origen, id, fecha, zona)
+        val hojas = instantanea.hojas(origen, id, fecha, zona, negocioId, nombreNegocio())
         val archivo = File.createTempFile("ventas-exportacion-", ".xlsx", contexto.cacheDir)
         try {
             val corrutina = currentCoroutineContext()
@@ -60,7 +61,7 @@ class ExportacionRepositorio @Inject constructor(
                     corrutina.ensureActive()
                 }
             }
-            ArchivoExportado(archivo, "Ventas_${fecha}_${id.take(8)}.xlsx",
+            ArchivoExportado(archivo, "Ventas_${negocioId.take(8)}_${fecha}_${id.take(8)}.xlsx",
                 instantanea.registros, instantanea.capturada, fecha, zona)
         } catch (error: Throwable) {
             archivo.delete()

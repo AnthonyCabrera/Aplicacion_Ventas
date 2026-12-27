@@ -21,7 +21,8 @@ data class InstantaneaExportacion(
 }
 
 /** Todos los valores se escriben como texto: incluso Long.MAX_VALUE mantiene cada dígito. */
-fun InstantaneaExportacion.hojas(origen: String, exportacion: String, fecha: LocalDate, zona: ZoneId): List<HojaXlsx> {
+fun InstantaneaExportacion.hojas(origen: String, exportacion: String, fecha: LocalDate, zona: ZoneId,
+    negocioId: String = "principal", negocioNombre: String = "Mi negocio"): List<HojaXlsx> {
     val detallesPorVenta = detalles.groupBy { it.ventaId }
     val pagosPorVenta = pagos.groupBy { it.ventaId }
     val historial = ventas.map {
@@ -56,7 +57,9 @@ fun InstantaneaExportacion.hojas(origen: String, exportacion: String, fecha: Loc
     )
     return listOf(
         HojaXlsx("Metadatos", listOf("clave", "valor"), sequenceOf(
-            fila("esquema_intercambio", "1"),
+            fila("esquema_intercambio", "2"),
+            fila("negocio_id", negocioId),
+            fila("negocio_nombre", negocioNombre),
             fila("version_room", "3"),
             fila("origen_instalacion", origen),
             fila("exportacion_id", exportacion),
@@ -68,7 +71,7 @@ fun InstantaneaExportacion.hojas(origen: String, exportacion: String, fecha: Loc
             fila("importes", "Columnas *_centavos: enteros exactos como texto. *_MXN: pesos decimales como texto."),
             fila("identidad", "Los IDs locales se interpretan junto con origen_instalacion; no identificar por nombre."),
             fila("fechas", "*_utc es ISO 8601 UTC; *_epoch_millis conserva el entero original."),
-            fila("alcance", "Todas las tablas completas; solo Resumen se limita a fecha_resumen."),
+            fila("alcance", "Tablas del negocio indicado; solo Resumen se limita a fecha_resumen."),
             fila("saldos", "Deuda, credito y pendientes son actuales en la captura, no saldos al cierre del dia."),
             fila("restauracion", "Exportacion para consulta. No hay importacion ni restauracion implementadas.")
         )),
