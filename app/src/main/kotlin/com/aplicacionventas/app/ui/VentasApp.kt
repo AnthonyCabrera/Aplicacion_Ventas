@@ -21,7 +21,8 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventState
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aplicacionventas.app.ui.venta.*
 import com.aplicacionventas.app.ui.historial.*
 import com.aplicacionventas.app.ui.deudas.*
@@ -41,20 +42,21 @@ private enum class Seccion(val texto: Int, val icono: Int) {
 }
 
 @Composable
-fun VentasApp(modelo: CatalogoViewModel) {
-    val venta: VentaViewModel = hiltViewModel()
+fun VentasApp(negocioId: String, fabrica: ViewModelProvider.Factory, selector: @Composable (Boolean) -> Unit) {
+    val modelo: CatalogoViewModel = viewModel(key = "$negocioId:catalogo", factory = fabrica)
+    val venta: VentaViewModel = viewModel(key = "$negocioId:venta", factory = fabrica)
     val estadoVenta by venta.estado.collectAsStateWithLifecycle()
-    val historial: HistorialViewModel = hiltViewModel()
+    val historial: HistorialViewModel = viewModel(key = "$negocioId:historial", factory = fabrica)
     val estadoHistorial by historial.estado.collectAsStateWithLifecycle()
     val ventaSeleccionada by historial.seleccionada.collectAsStateWithLifecycle()
-    val deudas: DeudasViewModel = hiltViewModel()
+    val deudas: DeudasViewModel = viewModel(key = "$negocioId:deudas", factory = fabrica)
     val estadoDeudas by deudas.estado.collectAsStateWithLifecycle()
     val abono by deudas.formulario.collectAsStateWithLifecycle()
-    val exportacion: ExportacionViewModel = hiltViewModel()
+    val exportacion: ExportacionViewModel = viewModel(key = "$negocioId:exportacion", factory = fabrica)
     val estadoExportacion by exportacion.estado.collectAsStateWithLifecycle()
     val guardarXlsx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(MIME_XLSX),
         onResult = exportacion::recibirDestino)
-    val resumen: ResumenViewModel = hiltViewModel()
+    val resumen: ResumenViewModel = viewModel(key = "$negocioId:resumen", factory = fabrica)
     val estadoResumen by resumen.estado.collectAsStateWithLifecycle()
     val fechaResumen by resumen.textoFecha.collectAsStateWithLifecycle()
     val errorFechaResumen by resumen.errorFecha.collectAsStateWithLifecycle()
@@ -92,6 +94,9 @@ fun VentasApp(modelo: CatalogoViewModel) {
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(avisos) },
+            topBar = { selector(!editor.abierto && !operando && !estadoVenta.abierto && !estadoVenta.guardando &&
+                !abono.abierto && !abono.guardando && !(abono.intentoEnviado && abono.resultado == null) &&
+                ventaSeleccionada == null && estadoExportacion.fase == FaseExportacion.INACTIVA) },
             floatingActionButton = { ExtendedFloatingActionButton(onClick = venta::abrir) { Text("Nueva venta") } },
             bottomBar = {
                 if (!tecladoVisible) NavigationBar {

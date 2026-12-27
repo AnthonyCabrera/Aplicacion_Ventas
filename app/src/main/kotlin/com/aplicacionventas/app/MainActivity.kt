@@ -4,8 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.aplicacionventas.app.ui.VentasApp
+import com.aplicacionventas.app.ui.negocios.NegociosApp
 import dagger.hilt.android.AndroidEntryPoint
 import com.aplicacionventas.app.ui.TemaVentas
 
@@ -16,7 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TemaVentas {
-                VentasApp(hiltViewModel())
+                NegociosApp()
             }
         }
     }
