@@ -15,6 +15,11 @@ import com.aplicacionventas.app.ui.VentasApp
 
 @Composable
 fun NegociosApp(modelo: NegociosViewModel = hiltViewModel()) {
+    var personal by rememberSaveable { mutableStateOf(false) }
+    if (personal) {
+        com.aplicacionventas.app.ui.personal.FinanzasPantalla(salir = { personal = false })
+        return
+    }
     val estado by modelo.estado.collectAsStateWithLifecycle()
     val registro = estado.registro
     if (registro == null) {
@@ -28,13 +33,14 @@ fun NegociosApp(modelo: NegociosViewModel = hiltViewModel()) {
     key(negocio.id) {
         val fabrica = remember(negocio.id) { modelo.fabrica(negocio) }
         VentasApp(negocio.id, fabrica) { habilitado ->
-            SelectorNegocio(negocio, estado, habilitado, modelo)
+            SelectorNegocio(negocio, estado, habilitado, modelo, { personal = true })
         }
     }
 }
 
 @Composable
-private fun SelectorNegocio(actual: Negocio, estado: EstadoNegocios, habilitado: Boolean, modelo: NegociosViewModel) {
+private fun SelectorNegocio(actual: Negocio, estado: EstadoNegocios, habilitado: Boolean, modelo: NegociosViewModel,
+    abrirPersonal: () -> Unit) {
     var abierto by rememberSaveable { mutableStateOf(false) }
     var edicion by rememberSaveable { mutableStateOf("") }
     var nombre by rememberSaveable { mutableStateOf("") }
@@ -51,6 +57,7 @@ private fun SelectorNegocio(actual: Negocio, estado: EstadoNegocios, habilitado:
                 Text(actual.nombre + " ▾", style = MaterialTheme.typography.titleLarge,
                     maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
+            TextButton(onClick = abrirPersonal, enabled = habilitado && !estado.ocupado) { Text("Finanzas personales") }
             if (!habilitado) Text("Finaliza el formulario o la exportación.", style = MaterialTheme.typography.bodySmall)
             if (estado.ocupado) LinearProgressIndicator(Modifier.fillMaxWidth())
             estado.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
