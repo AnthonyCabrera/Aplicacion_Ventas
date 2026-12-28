@@ -22,7 +22,8 @@ fun InicioPantalla(
     verProductos: () -> Unit,
     verClientes: () -> Unit,
     reintentar: () -> Unit,
-    resumen: LazyListScope.() -> Unit = {}
+    resumen: LazyListScope.() -> Unit = {},
+    exportacion: @Composable () -> Unit = {}
 ) {
     var mostrarInformacion by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -33,19 +34,17 @@ fun InicioPantalla(
         ) {
             item {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.inicio_etiqueta), color = MaterialTheme.colorScheme.primary)
                     Text(stringResource(R.string.inicio_titulo), style = MaterialTheme.typography.displaySmall)
-                    Text(stringResource(R.string.inicio_descripcion), style = MaterialTheme.typography.bodyLarge)
                 }
             }
             resumen()
+            item { exportacion() }
             item {
                 Card(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Icon(painterResource(R.drawable.ic_venta), null, Modifier.size(48.dp),
                             tint = MaterialTheme.colorScheme.primary)
                         Text(stringResource(R.string.catalogos_titulo), style = MaterialTheme.typography.headlineSmall)
-                        Text(stringResource(R.string.catalogos_descripcion))
                         when {
                             estado.cargando -> CircularProgressIndicator()
                             estado.error != null -> {
