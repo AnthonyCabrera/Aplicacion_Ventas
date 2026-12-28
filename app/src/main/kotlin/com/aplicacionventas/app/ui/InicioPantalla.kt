@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,8 +34,12 @@ fun InicioPantalla(
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             item {
-                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.inicio_titulo), style = MaterialTheme.typography.displaySmall)
+                Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.inicio_titulo), style = MaterialTheme.typography.displaySmall,
+                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    HorizontalDivider(Modifier.width(48.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
             resumen()
@@ -44,7 +49,8 @@ fun InicioPantalla(
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Icon(painterResource(R.drawable.ic_venta), null, Modifier.size(48.dp),
                             tint = MaterialTheme.colorScheme.primary)
-                        Text(stringResource(R.string.catalogos_titulo), style = MaterialTheme.typography.headlineSmall)
+                        Text(stringResource(R.string.catalogos_titulo), style = MaterialTheme.typography.headlineSmall,
+                            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         when {
                             estado.cargando -> CircularProgressIndicator()
                             estado.error != null -> {

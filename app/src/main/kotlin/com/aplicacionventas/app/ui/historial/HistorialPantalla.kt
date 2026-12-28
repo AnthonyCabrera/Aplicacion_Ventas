@@ -112,7 +112,7 @@ fun HistorialPantalla(s: EstadoHistorial, margenes: PaddingValues, vm: Historial
                             Text("Total: ${dinero(v.total)}")
                             Text("Pagado: ${dinero(v.pagado)} · Pendiente: ${dinero(v.pendiente)}")
                             Text(if (v.liquidada) "Liquidada" else "Con deuda")
-                            Text("Ver detalle", color = MaterialTheme.colorScheme.primary)
+                            Text("Ver detalle", color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
