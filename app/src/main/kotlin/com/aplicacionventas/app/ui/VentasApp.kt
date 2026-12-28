@@ -12,6 +12,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -105,7 +108,10 @@ fun VentasApp(negocioId: String, fabrica: ViewModelProvider.Factory, selector: @
                             selected = seccion == destino,
                             onClick = { seccionNombre = destino.name },
                             icon = { Icon(painterResource(destino.icono), contentDescription = null) },
-                            label = { Text(stringResource(destino.texto)) }
+                            label = { Text(stringResource(destino.texto),
+                                style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Serif),
+                                fontWeight = if (seccion == destino) FontWeight.Bold else FontWeight.Normal,
+                                fontStyle = if (seccion == destino) FontStyle.Italic else FontStyle.Normal) }
                         )
                     }
                 }

@@ -11,6 +11,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -37,11 +41,15 @@ fun FinanzasPantalla(salir: () -> Unit, modelo: FinanzasViewModel = hiltViewMode
             Surface {
                 Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp)) {
                     TextButton(onClick = salir, enabled = form.accion.isEmpty()) { Text("‹ Negocios") }
-                    Text("Finanzas personales", style = MaterialTheme.typography.headlineSmall)
+                    Text("Finanzas personales", style = MaterialTheme.typography.headlineSmall,
+                        fontStyle = FontStyle.Italic, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         listOf("Resumen", "Cuentas", "Registro").forEach { titulo ->
                             TextButton(onClick = { apartado = titulo }) {
-                                Text(if (apartado == titulo) "• $titulo" else titulo)
+                                Text(titulo, fontFamily = FontFamily.Serif,
+                                    fontWeight = if (apartado == titulo) FontWeight.Bold else FontWeight.Normal,
+                                    fontStyle = if (apartado == titulo) FontStyle.Italic else FontStyle.Normal)
                             }
                         }
                     }
